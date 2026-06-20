@@ -10,7 +10,7 @@ import { NavLink } from "react-router";
 
 const navItems = [
   { label: "Classes", path: "/class" },
-  { label: "Teachers", path: "/teachers" },
+  { label: "Teachers", path: "/teacher" },
 ];
 
 export default function Header() {

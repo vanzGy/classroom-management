@@ -12,6 +12,7 @@ import { useState } from "react";
 import CustomButton from '../../components/CustomButton';
 import CustomFormHelperText from "../../components/CustomFormHelperText";
 import type { Teacher } from "../../type/dataType";
+import ContentBox from "../../components/ContentBox";
 
 type AddClassForm = {
   level: string;
@@ -130,10 +131,9 @@ function AddClassPage() {
         <Typography variant="h3">Add Class</Typography>
       </Box>
 
-      <Box
+      <ContentBox
         sx={{
           backgroundColor: "white",
-          minHeight: "300px",
           display: "flex",
         }}
       >
@@ -236,7 +236,7 @@ function AddClassPage() {
             </FormControl>
           </Stack>
         </Box>
-      </Box>
+      </ContentBox>
       <Box
         sx={{
           display: "flex",
@@ -244,7 +244,7 @@ function AddClassPage() {
           gap: 2,
         }}
       >
-        <CustomButton type="submit" variant="contained" size="large">
+        <CustomButton variant="contained" size="large">
           Back
         </CustomButton>
         <CustomButton type="submit" variant="contained" size="large">

@@ -4,6 +4,9 @@ import NotFoundPage from "../pages/NotFoundPage";
 import ClassesPage from "../pages/class/ClassesPage";
 import AddClassPage from "../pages/class/AddClassPage";
 import ClassLayout from "../pages/class/ClassLayout";
+import TeachersLayout from "../pages/teacher/TeachersLayout";
+import TeachersPage from "../pages/teacher/TeachersPage";
+import AddTeacherPage from "../pages/teacher/AddTeacherPage";
 
 export const router = createBrowserRouter([
   {
@@ -25,6 +28,20 @@ export const router = createBrowserRouter([
           {
             path: "create",
             element: <AddClassPage />,
+          },
+        ],
+      },
+      {
+        path: "teacher",
+        element: <TeachersLayout />,
+        children:[
+             {
+            index: true,
+            element: <TeachersPage />,
+          },
+          {
+            path: "create",
+            element: <AddTeacherPage />,
           },
         ],
       },

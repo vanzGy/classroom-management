@@ -1,6 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import CustomButton from "../../components/CustomButton";
 import { NavLink, useNavigate } from "react-router";
+import ContentBox from "../../components/ContentBox";
+import EmptyBox from "../../components/EmptyBox";
 
 export default function ClassesPage() {
   const navigate = useNavigate();
@@ -27,7 +29,7 @@ export default function ClassesPage() {
       <CustomButton>Add Class</CustomButton>
       </Box>
 
-      <Box
+      <ContentBox
         sx={{
           backgroundColor: "white",
           minHeight: "600px",
@@ -36,20 +38,13 @@ export default function ClassesPage() {
           display: "flex",
         }}
       >
-        <Box
-          sx={{
-            alignItems: "center",
-            justifyContent: "space-between",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
+        <EmptyBox>
           <Typography sx={{ fontStyle: "strong" }}>
             There is no existing classes yet.
           </Typography>
           <CustomButton component={NavLink} onClick={()=>handleCreateClass()}>Add Classes</CustomButton>
-        </Box>
-      </Box>
+        </EmptyBox>
+      </ContentBox>
     </Box>
   );
 }
