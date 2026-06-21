@@ -11,25 +11,27 @@ import {
 import { useState } from "react";
 import CustomButton from '../../components/CustomButton';
 import CustomFormHelperText from "../../components/CustomFormHelperText";
-import type { Teacher } from "../../type/dataType";
+// import type { Teacher } from "../../type/dataTypes";
 import ContentBox from "../../components/ContentBox";
+import { useClassData } from "../../hooks/useClassData";
+import type { CreateClassInput } from "../../type/dataTypes";
 
 type AddClassForm = {
-  level: string;
-  className: string;
-  teacherId: string;
+  levelId: string;
+  name: string;
+  teacherEmail: string;
 };
 
 type AddClassErrors = Partial<Record<keyof AddClassForm, string>>;
 
-const classLevels = [
-  { value: "primary_1", label: "Primary 1" },
-  { value: "primary_2", label: "Primary 2" },
-  { value: "primary_3", label: "Primary 3" },
-  { value: "primary_4", label: "Primary 4" },
-  { value: "primary_5", label: "Primary 5" },
-  { value: "primary_6", label: "Primary 6" },
-];
+// const classLevels = [
+//   { value: "primary_1", label: "Primary 1" },
+//   { value: "primary_2", label: "Primary 2" },
+//   { value: "primary_3", label: "Primary 3" },
+//   { value: "primary_4", label: "Primary 4" },
+//   { value: "primary_5", label: "Primary 5" },
+//   { value: "primary_6", label: "Primary 6" },
+// ];
 
 // const teachers = [
 //   { id: "1", name: "Mr Tan" },
@@ -37,16 +39,19 @@ const classLevels = [
 //   { id: "3", name: "Mrs Lee" },
 // ];
 
-const teachers: Teacher[] = [
+// const teachers: Teacher[] = [
 
-];
+// ];
 
 
 function AddClassPage() {
-  const [form, setForm] = useState<AddClassForm>({
-    level: "",
-    className: "",
-    teacherId: "",
+
+  const { teachers, levels, createClass } =
+  useClassData();
+  const [form, setForm] = useState<CreateClassInput>({
+    levelId: "",
+    name: "",
+    teacherEmail: "",
   });
 
   const [errors, setErrors] = useState<AddClassErrors>({});
@@ -54,17 +59,17 @@ function AddClassPage() {
   const validateForm = () => {
     const newErrors: AddClassErrors = {};
 
-    if (!form.level) {
-      newErrors.level = "Class level is required";
+    if (!form.levelId) {
+      newErrors.levelId = "Class level is required";
     }
 
-    if (!form.className.trim()) {
-      newErrors.className = "Class name is required";
+    if (!form.name.trim()) {
+      newErrors.name = "Class name is required";
     }
 
-    if (!form.teacherId) {
-      newErrors.teacherId = "Teacher is required";
-    }
+    if (!form.teacherEmail) {
+      newErrors.teacherEmail = "Teacher is required";
+    } 
 
     setErrors(newErrors);
 
@@ -74,12 +79,12 @@ function AddClassPage() {
   const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({
       ...prev,
-      className: event.target.value,
+      name: event.target.value,
     }));
 
     setErrors((prev) => ({
       ...prev,
-      className: "",
+      name: "",
     }));
   };
 
@@ -97,7 +102,7 @@ function AddClassPage() {
     }));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const isValid = validateForm();
@@ -108,6 +113,7 @@ function AddClassPage() {
 
     // Later you can call your API here
     // await createClass(form);
+    await createClass(form)
   };
   return (
     <Box
@@ -146,12 +152,12 @@ function AddClassPage() {
           }}
         >
           <Stack spacing={4}>
-            <FormControl fullWidth error={Boolean(errors.level)}>
+            <FormControl fullWidth error={Boolean(errors.levelId)}>
               <Typography>Class Level</Typography>
 
               <Select
-                name="level"
-                value={form.level}
+                name="levelId"
+                value={form.levelId}
                 onChange={handleSelectChange}
                 displayEmpty
                 renderValue={(selected) => {
@@ -163,42 +169,42 @@ function AddClassPage() {
                     );
                   }
 
-                  return classLevels.find((level) => level.value === selected)
-                    ?.label;
+                  return levels.find((level) => level.id === selected)
+                    ?.name;
                 }}
               >
                 <MenuItem value="" disabled>
                   Select class level
                 </MenuItem>
 
-                {classLevels.map((level) => (
-                  <MenuItem key={level.value} value={level.value}>
-                    {level.label}
+                {levels.map((level) => (
+                  <MenuItem key={level.id} value={level.id}>
+                    {level.name}
                   </MenuItem>
                 ))}
               </Select>
 
-              {errors.level && <CustomFormHelperText message={errors.level}/>}
+              {errors.levelId && <CustomFormHelperText message={errors.levelId}/>}
             </FormControl>
-            <FormControl fullWidth error={Boolean(errors.level)}>
+            <FormControl fullWidth error={Boolean(errors.levelId)}>
               <Typography>Class Name</Typography>
               <TextField
                 fullWidth
                 placeholder="Enter class name"
-                value={form.className}
+                value={form.name}
                 onChange={handleTextChange}
-                error={Boolean(errors.className)}
+                error={Boolean(errors.name)}
               />
-              {errors.className&& (
-                <CustomFormHelperText message={errors.className} sx={{margin:"0"}}/>
+              {errors.name&& (
+                <CustomFormHelperText message={errors.name} sx={{margin:"0"}}/>
               )}
             </FormControl>
-            <FormControl fullWidth error={Boolean(errors.teacherId)}>
+            <FormControl fullWidth error={Boolean(errors.teacherEmail)}>
               <Typography>Teacher</Typography>
 
               <Select
-                name="teacherId"
-                value={form.teacherId}
+                name="teacherEmail"
+                value={form.teacherEmail}
                 onChange={handleSelectChange}
                 displayEmpty
                 renderValue={(selected) => {
@@ -210,7 +216,7 @@ function AddClassPage() {
                     );
                   }
 
-                  return teachers.find((teacher) => teacher.id === selected)
+                  return teachers.find((teacher) => teacher.email === selected)
                     ?.name;
                 }}
               >
@@ -219,7 +225,7 @@ function AddClassPage() {
                 </MenuItem>
 
                 {teachers.length > 0 ? (teachers.map((teacher) => (
-                  <MenuItem key={teacher.id} value={teacher.id}>
+                  <MenuItem key={teacher.email} value={teacher.email}>
                     {teacher.name}
                   </MenuItem>
                 ))) : (<MenuItem value="">
@@ -230,8 +236,8 @@ function AddClassPage() {
                 </MenuItem>)}
               </Select>
 
-              {errors.teacherId && (
-                <CustomFormHelperText message={errors.teacherId} sx={{margin:"0"}}/>
+              {errors.teacherEmail && (
+                <CustomFormHelperText message={errors.teacherEmail} sx={{margin:"0"}}/>
               )}
             </FormControl>
           </Stack>

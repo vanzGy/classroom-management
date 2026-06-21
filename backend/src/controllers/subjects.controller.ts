@@ -5,7 +5,7 @@ export const getSubjects: RequestHandler = async (req, res) => {
   try {
     const subjects = await subjectModel.getSubjects();
 
-    res.json({
+    res.status(201).json({
       success: true,
       data: subjects,
     });

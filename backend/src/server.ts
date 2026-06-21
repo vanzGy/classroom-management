@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 import { pool } from "./db";
 import levelRoutes from "./routes/levels.route";
 import subjectRoutes from "./routes/subjects.route";
+import teachersRoutes from "./routes/teachers.route";
+import classesRoutes from "./routes/classes.route";
 
 dotenv.config();
 
@@ -31,5 +33,7 @@ app.listen(PORT, () => {
 
 app.use("/api/levels", levelRoutes);
 app.use("/api/subjects", subjectRoutes);
+app.use("/api/teachers", teachersRoutes);
+app.use("/api/classes", classesRoutes);
 
 

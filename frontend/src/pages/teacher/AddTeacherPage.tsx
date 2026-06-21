@@ -12,36 +12,30 @@ import { useState } from "react";
 import CustomButton from "../../components/CustomButton";
 import CustomFormHelperText from "../../components/CustomFormHelperText";
 import ContentBox from "../../components/ContentBox";
+import type { CreateTeacherInput, Teacher } from "../../type/dataTypes";
+import { useClassData } from "../../hooks/useClassData";
+
 
 type AddTeacherForm = {
   name: string;
-  subject: string;
+  subjectId: string;
   email: string;
-  contact: string;
+  contactNumber: string;
 };
 
 type AddTeacherErrors = Partial<Record<keyof AddTeacherForm, string>>;
 
-const subjects = [
-  { id: "1", name: "English" },
-  { id: "2", name: "Mother Tongue Language" },
-  { id: "3", name: "Mathematics" },
-  { id: "4", name: "Science" },
-  { id: "5", name: "Art" },
-  { id: "6", name: "Music" },
-  { id: "7", name: "Physical Education" },
-  { id: "8", name: "Social Studies" },
-  { id: "9", name: "Character and Citizenship Education" },
-];
-
-const validateEmail = (value: string) => {
+const validateEmail = (value: string, teachers: Teacher[]) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!value.trim()) {
-    return "Email is required";
+    return "Email is required.";
   }
+  if(teachers.find((teacher)=> teacher.email === value.toLocaleLowerCase())) {
+      return "This email have been register.";
+    }
 
-  if (!emailRegex.test(value)) {
+  if (!emailRegex.test(value.toLocaleLowerCase())) {
     return "This email address is invalid.";
   }
 
@@ -67,11 +61,13 @@ const validatePhoneNumber = (value: string) => {
 };
 
 function AddTeacherPage() {
-  const [form, setForm] = useState<AddTeacherForm>({
+    const { subjects, teachers, createTeacher } =
+  useClassData();
+  const [form, setForm] = useState<CreateTeacherInput>({
     name: "",
-    subject: "",
+    subjectId: "",
     email: "",
-    contact: "",
+    contactNumber: "",
   });
 
   const [errors, setErrors] = useState<AddTeacherErrors>({});
@@ -82,14 +78,14 @@ function AddTeacherPage() {
     if (!form.name.trim()) {
       newErrors.name = "Name is required";
     }
-    if (!form.subject) {
-      newErrors.subject = "Subject is required";
+    if (!form.subjectId) {
+      newErrors.subjectId = "Subject is required";
     }
-    if (validateEmail(form.email)) {
-      newErrors.email = validateEmail(form.email);
+    if (validateEmail(form.email, teachers)) {
+      newErrors.email = validateEmail(form.email, teachers);
     }
-    if (validatePhoneNumber(form.contact)) {
-      newErrors.contact = validatePhoneNumber(form.contact);
+    if (validatePhoneNumber(form.contactNumber)) {
+      newErrors.contactNumber = validatePhoneNumber(form.contactNumber);
     }
 
     setErrors(newErrors);
@@ -124,7 +120,7 @@ function AddTeacherPage() {
     }));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const isValid = validateForm();
@@ -134,7 +130,7 @@ function AddTeacherPage() {
     console.log("Form submitted:", form);
 
     // Later you can call your API here
-    // await createClass(form);
+    await createTeacher(form)
   };
   return (
     <Box
@@ -189,12 +185,12 @@ function AddTeacherPage() {
                 />
               )}
             </FormControl>
-            <FormControl fullWidth error={Boolean(errors.subject)}>
+            <FormControl fullWidth error={Boolean(errors.subjectId)}>
               <Typography>Subject</Typography>
 
               <Select
-                name="subject"
-                value={form.subject}
+                name="subjectId"
+                value={form.subjectId}
                 onChange={handleSelectChange}
                 displayEmpty
                 renderValue={(selected) => {
@@ -221,8 +217,8 @@ function AddTeacherPage() {
                 ))}
               </Select>
 
-              {errors.subject && (
-                <CustomFormHelperText message={errors.subject} />
+              {errors.subjectId && (
+                <CustomFormHelperText message={errors.subjectId} />
               )}
             </FormControl>
 
@@ -244,19 +240,19 @@ function AddTeacherPage() {
               )}
             </FormControl>
 
-            <FormControl fullWidth error={Boolean(errors.contact)}>
+            <FormControl fullWidth error={Boolean(errors.contactNumber)}>
               <Typography>Work contact Number</Typography>
               <TextField
-                name="contact"
+                name="contactNumber"
                 fullWidth
                 placeholder="Work contact number"
-                value={form.contact}
+                value={form.contactNumber}
                 onChange={handleTextChange}
-                error={Boolean(errors.contact)}
+                error={Boolean(errors.contactNumber)}
               />
-              {errors.contact && (
+              {errors.contactNumber && (
                 <CustomFormHelperText
-                  message={errors.contact}
+                  message={errors.contactNumber}
                   sx={{ margin: "0" }}
                 />
               )}
