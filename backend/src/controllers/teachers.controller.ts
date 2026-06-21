@@ -7,8 +7,7 @@ export const createTeacher: RequestHandler = async (req, res) => {
 
     if (!name || !email || !contactNumber || !subjectId) {
       res.status(400).json({
-        success: false,
-        message: "Name, email, contact number and subject are required",
+        error: "Name, email, contact number and subject are required",
       });
       return;
     }
@@ -21,8 +20,6 @@ export const createTeacher: RequestHandler = async (req, res) => {
     );
 
     res.status(201).json({
-      success: true,
-      message: "Teacher created successfully",
       data: teacher,
     });
   } catch (error: any) {
@@ -30,23 +27,20 @@ export const createTeacher: RequestHandler = async (req, res) => {
 
     if (error.code === "23505") {
       res.status(400).json({
-        success: false,
-        message: "Email already exists",
+        error: "Email already exists",
       });
       return;
     }
 
     if (error.code === "23503") {
       res.status(400).json({
-        success: false,
-        message: "Invalid subject selected",
+        error: "Invalid subject selected",
       });
       return;
     }
 
     res.status(500).json({
-      success: false,
-      message: "Failed to create teacher",
+      error: "Failed to create teacher",
     });
   }
 };
@@ -56,7 +50,6 @@ export const getTeachers: RequestHandler = async (req, res) => {
     const teachers = await teacherModel.getTeachers();
 
     res.status(201).json({
-      success: true,
       data: teachers,
     });
   } catch (error) {
@@ -64,7 +57,7 @@ export const getTeachers: RequestHandler = async (req, res) => {
 
     res.status(500).json({
       success: false,
-      message: "Failed to retrieve teachers",
+      error: "Failed to retrieve teachers",
     });
   }
 };

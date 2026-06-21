@@ -7,7 +7,7 @@ export const createTeacher = async (
   subjectId: number
 ) => {
   const result = await pool.query(
-  `
+    `
     WITH new_teacher AS (
       INSERT INTO teachers (name, email, contact_number, subject_id)
       VALUES ($1, $2, $3, $4)
@@ -18,7 +18,7 @@ export const createTeacher = async (
       nt.name,
       nt.email,
       nt.contact_number AS "contactNumber",
-      s.name AS "subjectName"
+      s.name AS "subject"
     FROM new_teacher nt
     JOIN subjects s ON nt.subject_id = s.id
     `,

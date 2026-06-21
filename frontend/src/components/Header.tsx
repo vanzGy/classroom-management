@@ -1,12 +1,7 @@
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Box,
-} from "@mui/material";
-import CustomButton from './CustomButton';
+import { AppBar, Toolbar, Typography, Box } from "@mui/material";
+import CustomButton from "./CustomButton";
 import { NavLink } from "react-router";
-
+import { useClassData } from "../hooks/useClassData";
 
 const navItems = [
   { label: "Classes", path: "/class" },
@@ -14,12 +9,15 @@ const navItems = [
 ];
 
 export default function Header() {
-
+  const { setErrorMessage } = useClassData();
   return (
-    <AppBar position="static" sx={{
-        backgroundColor:"white",
-        height:"64px"
-    }}>
+    <AppBar
+      position="static"
+      sx={{
+        backgroundColor: "white",
+        height: "64px",
+      }}
+    >
       <Toolbar>
         <Typography
           variant="h6"
@@ -28,18 +26,21 @@ export default function Header() {
           sx={{
             color: "#006bb3",
             textDecoration: "none",
-            fontSize:"24px",
+            fontSize: "24px",
             mr: 4,
             fontWeight: 900,
+          }}
+          onClick={() => {
+            setErrorMessage(null);
           }}
         >
           School Portal
         </Typography>
 
-        <Box sx={{ flexGrow: 1, display: "flex", gap: 1, height:"100%" }}>
+        <Box sx={{ flexGrow: 1, display: "flex", gap: 1, height: "100%" }}>
           {navItems.map((item) => (
             <CustomButton
-            buttonType="header"
+              buttonType="header"
               key={item.path}
               component={NavLink}
               to={item.path}
@@ -47,8 +48,11 @@ export default function Header() {
               variant="text"
               sx={{
                 "&.active": {
-                    borderBottom:"3px solid blue"
-                }
+                  borderBottom: "3px solid blue",
+                },
+              }}
+              onClick={() => {
+                setErrorMessage(null);
               }}
             >
               {item.label}

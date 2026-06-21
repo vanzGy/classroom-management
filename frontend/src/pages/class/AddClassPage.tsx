@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   FormControl,
   MenuItem,
@@ -9,12 +10,13 @@ import {
   type SelectChangeEvent,
 } from "@mui/material";
 import { useState } from "react";
-import CustomButton from '../../components/CustomButton';
+import CustomButton from "../../components/CustomButton";
 import CustomFormHelperText from "../../components/CustomFormHelperText";
 // import type { Teacher } from "../../type/dataTypes";
 import ContentBox from "../../components/ContentBox";
 import { useClassData } from "../../hooks/useClassData";
 import type { CreateClassInput } from "../../type/dataTypes";
+import { useNavigate } from "react-router";
 
 type AddClassForm = {
   levelId: string;
@@ -24,30 +26,32 @@ type AddClassForm = {
 
 type AddClassErrors = Partial<Record<keyof AddClassForm, string>>;
 
-// const classLevels = [
-//   { value: "primary_1", label: "Primary 1" },
-//   { value: "primary_2", label: "Primary 2" },
-//   { value: "primary_3", label: "Primary 3" },
-//   { value: "primary_4", label: "Primary 4" },
-//   { value: "primary_5", label: "Primary 5" },
-//   { value: "primary_6", label: "Primary 6" },
-// ];
-
-// const teachers = [
-//   { id: "1", name: "Mr Tan" },
-//   { id: "2", name: "Ms Lim" },
-//   { id: "3", name: "Mrs Lee" },
-// ];
-
-// const teachers: Teacher[] = [
-
-// ];
-
-
 function AddClassPage() {
+  const {
+    teachers,
+    levels,
+    createClass,
+    classes,
+    errorMessage,
+    setErrorMessage,
+  } = useClassData();
 
-  const { teachers, levels, createClass } =
-  useClassData();
+  const listOfNoClassTeachers = teachers.filter((teacher) => {
+    const teacherHasClass = classes.some(
+      (schoolClass) =>
+        schoolClass.formTeacher?.name?.trim().toLowerCase() ===
+        teacher.name.trim().toLowerCase(),
+    );
+    return !teacherHasClass;
+  });
+
+  console.log("listOfNoClassTeachers", listOfNoClassTeachers);
+  const navigate = useNavigate();
+
+  const handleCreateTeacher = () => {
+    setErrorMessage(null);
+    navigate("/teacher/create");
+  };
   const [form, setForm] = useState<CreateClassInput>({
     levelId: "",
     name: "",
@@ -69,7 +73,7 @@ function AddClassPage() {
 
     if (!form.teacherEmail) {
       newErrors.teacherEmail = "Teacher is required";
-    } 
+    }
 
     setErrors(newErrors);
 
@@ -109,11 +113,11 @@ function AddClassPage() {
 
     if (!isValid) return;
 
-    console.log("Form submitted:", form);
-
-    // Later you can call your API here
-    // await createClass(form);
-    await createClass(form)
+    const result = await createClass(form);
+    if (result) {
+      setErrorMessage(null);
+      navigate("/class");
+    }
   };
   return (
     <Box
@@ -169,8 +173,7 @@ function AddClassPage() {
                     );
                   }
 
-                  return levels.find((level) => level.id === selected)
-                    ?.name;
+                  return levels.find((level) => level.id === selected)?.name;
                 }}
               >
                 <MenuItem value="" disabled>
@@ -184,7 +187,9 @@ function AddClassPage() {
                 ))}
               </Select>
 
-              {errors.levelId && <CustomFormHelperText message={errors.levelId}/>}
+              {errors.levelId && (
+                <CustomFormHelperText message={errors.levelId} />
+              )}
             </FormControl>
             <FormControl fullWidth error={Boolean(errors.levelId)}>
               <Typography>Class Name</Typography>
@@ -195,8 +200,11 @@ function AddClassPage() {
                 onChange={handleTextChange}
                 error={Boolean(errors.name)}
               />
-              {errors.name&& (
-                <CustomFormHelperText message={errors.name} sx={{margin:"0"}}/>
+              {errors.name && (
+                <CustomFormHelperText
+                  message={errors.name}
+                  sx={{ margin: "0" }}
+                />
               )}
             </FormControl>
             <FormControl fullWidth error={Boolean(errors.teacherEmail)}>
@@ -216,28 +224,42 @@ function AddClassPage() {
                     );
                   }
 
-                  return teachers.find((teacher) => teacher.email === selected)
-                    ?.name;
+                  return listOfNoClassTeachers.find(
+                    (teacher) => teacher.email === selected,
+                  )?.name;
                 }}
               >
                 <MenuItem value="" disabled>
                   Select teacher
                 </MenuItem>
 
-                {teachers.length > 0 ? (teachers.map((teacher) => (
-                  <MenuItem key={teacher.email} value={teacher.email}>
-                    {teacher.name}
+                {listOfNoClassTeachers.length > 0 ? (
+                  listOfNoClassTeachers.map((teacher) => (
+                    <MenuItem key={teacher.email} value={teacher.email}>
+                      {teacher.name}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem value="">
+                    <Box>
+                      <Typography>No existing teachers.</Typography>
+                      <CustomButton
+                        variant="text"
+                        buttonType="none"
+                        onClick={() => handleCreateTeacher()}
+                      >
+                        Add a teacher
+                      </CustomButton>
+                    </Box>
                   </MenuItem>
-                ))) : (<MenuItem value="">
-                  <Box>
-                    <Typography>No existing teachers.</Typography>
-                    <CustomButton variant="text" buttonType="none">Add a teacher</CustomButton>
-                  </Box>
-                </MenuItem>)}
+                )}
               </Select>
 
               {errors.teacherEmail && (
-                <CustomFormHelperText message={errors.teacherEmail} sx={{margin:"0"}}/>
+                <CustomFormHelperText
+                  message={errors.teacherEmail}
+                  sx={{ margin: "0" }}
+                />
               )}
             </FormControl>
           </Stack>
@@ -246,16 +268,40 @@ function AddClassPage() {
       <Box
         sx={{
           display: "flex",
-          justifyContent: "flex-end",
-          gap: 2,
+          justifyContent: "space-between",
         }}
       >
-        <CustomButton variant="contained" size="large">
-          Back
-        </CustomButton>
-        <CustomButton type="submit" variant="contained" size="large">
-          Add Class
-        </CustomButton>
+        <Alert
+          severity="error"
+          onClose={() => setErrorMessage(null)}
+          sx={{
+            visibility: errorMessage ? "block" : "hidden",
+          }}
+        >
+          {errorMessage}
+        </Alert>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: 2,
+          }}
+        >
+          <CustomButton
+            variant="contained"
+            size="large"
+            buttonType="secondary"
+            onClick={() => {
+              setErrorMessage(null);
+              navigate(-1);
+            }}
+          >
+            Back
+          </CustomButton>
+          <CustomButton type="submit" variant="contained" size="large">
+            Add Class
+          </CustomButton>
+        </Box>
       </Box>
     </Box>
   );

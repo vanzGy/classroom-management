@@ -13,21 +13,26 @@ export interface Teacher {
   email: string;
   contactNumber: string;
   subject: string;
-};
+}
 
 export interface TeacherTableRow extends Teacher {
-  id: string
+  id: string;
 }
 
 export interface FormTeacher {
-    name: string
+  name: string;
 }
 
+export interface CreateClassRes {
+  name: string;
+  level: string;
+  email: string;
+}
 
 export type ClassItem = {
   name: string;
-  levelName: string;
-  teacherName: FormTeacher;
+  level: string;
+  formTeacher: FormTeacher;
 };
 
 export type CreateTeacherInput = {
@@ -42,3 +47,7 @@ export type CreateClassInput = {
   levelId: string;
   teacherEmail: string;
 };
+
+export interface ApiErrorResponse {
+  error: string;
+}

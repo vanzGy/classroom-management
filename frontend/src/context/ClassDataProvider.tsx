@@ -1,14 +1,10 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { ClassDataContext } from "./ClassDataContext";
 import { classApi } from "../api/ClassApi";
 
 import type {
+  ApiErrorResponse,
   ClassItem,
   CreateClassInput,
   CreateTeacherInput,
@@ -16,12 +12,26 @@ import type {
   Subject,
   Teacher,
 } from "../type/dataTypes";
+import axios from "axios";
 
 type ClassDataProviderProps = {
   children: ReactNode;
 };
 
-export default function SchoolDataProvider({
+const getErrorMessage = (err: unknown) => {
+  console.log("err", err);
+  if (axios.isAxiosError<ApiErrorResponse>(err)) {
+    return err.response?.data?.error || "Something went wrong";
+  }
+
+  if (err instanceof Error) {
+    return err.message;
+  }
+
+  return "Something went wrong";
+};
+
+export default function ClassDataProvider({
   children,
 }: ClassDataProviderProps) {
   const [classes, setClasses] = useState<ClassItem[]>([]);
@@ -30,7 +40,7 @@ export default function SchoolDataProvider({
   const [levels, setLevels] = useState<Level[]>([]);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -38,7 +48,7 @@ export default function SchoolDataProvider({
     async function loadInitialData() {
       try {
         setLoading(true);
-        setError(null);
+        setErrorMessage(null);
 
         const [classesData, teachersData, subjectsData, levelsData] =
           await Promise.all([
@@ -47,7 +57,7 @@ export default function SchoolDataProvider({
             classApi.getSubjects(),
             classApi.getLevels(),
           ]);
-          console.log("levelsData", levelsData)
+
         if (!ignore) {
           setClasses(classesData);
           setTeachers(teachersData);
@@ -56,7 +66,7 @@ export default function SchoolDataProvider({
         }
       } catch {
         if (!ignore) {
-          setError("Failed to load school data.");
+          setErrorMessage("Failed to load school data.");
         }
       } finally {
         if (!ignore) {
@@ -73,34 +83,57 @@ export default function SchoolDataProvider({
   }, []);
 
   async function createTeacher(data: CreateTeacherInput) {
-    const newTeacher = await classApi.createTeacher(data);
-
-    setTeachers((currentTeachers) => [...currentTeachers, newTeacher]);
-
-    return newTeacher;
+    try {
+      const newTeacher = await classApi.createTeacher(data);
+      console.log("newTeacher", newTeacher);
+      setTeachers((currentTeachers) => [...currentTeachers, newTeacher]);
+      return true;
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error));
+      return false;
+    }
   }
 
   async function createClass(data: CreateClassInput) {
-    const newClass = await classApi.createClass(data);
+    try {
+      const formTeacherName = teachers.find(
+        (teacher) => teacher.email === data.teacherEmail,
+      )?.name;
+      if (!formTeacherName) {
+        setErrorMessage(
+          "Unable to find the teacher, please check if the teacher email is correct.",
+        );
+        return false;
+      }
+      const newClass = await classApi.createClass(data);
 
-    setClasses((currentClasses) => [...currentClasses, newClass]);
+      const formatClass: ClassItem = {
+        name: newClass.name,
+        level: newClass.level,
+        formTeacher: {
+          name: formTeacherName,
+        },
+      };
 
-    return newClass;
+      setClasses((currentClasses) => [...currentClasses, formatClass]);
+      return true;
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error));
+      return false;
+    }
   }
 
-  const value = useMemo(
-    () => ({
-      classes,
-      teachers,
-      subjects,
-      levels,
-      loading,
-      error,
-      createTeacher,
-      createClass,
-    }),
-    [classes, teachers, subjects, levels, loading, error]
-  );
+  const value = {
+    classes,
+    teachers,
+    subjects,
+    levels,
+    loading,
+    errorMessage,
+    setErrorMessage,
+    createTeacher,
+    createClass,
+  };
 
   return (
     <ClassDataContext.Provider value={value}>

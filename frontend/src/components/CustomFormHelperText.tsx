@@ -21,7 +21,7 @@ const CustomFormHelperText = ({
         marginLeft: 0,
         marginTop: "4px",
         fontSize: "0.8rem",
-        color: error ? "error.main" : "text.secondary",
+        color: "error.main",
         ...sx,
       }}
       {...props}

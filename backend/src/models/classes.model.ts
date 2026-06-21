@@ -13,9 +13,8 @@ export const createClass = async (
       RETURNING id, name, level_id, teacher_id
     )
     SELECT
-      nc.id,
       nc.name,
-      l.name AS "levelName",
+      l.name AS "level",
       t.name AS "teacherName"
     FROM new_class nc
     JOIN levels l ON nc.level_id = l.id
@@ -32,13 +31,11 @@ export const getClasses = async () => {
     SELECT
       c.id,
       c.name,
-      l.name AS "levelName",
-      t.name AS "teacherName",
-      s.name AS "subjectName"
+      l.name AS "level",
+      t.name AS "teacherName"
     FROM classes c
     JOIN levels l ON c.level_id = l.id
     JOIN teachers t ON c.teacher_id = t.id
-    JOIN subjects s ON t.subject_id = s.id
     ORDER BY c.id ASC
   `);
 

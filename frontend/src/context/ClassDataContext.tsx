@@ -15,12 +15,13 @@ export type ClassDataContextType = {
   levels: Level[];
 
   loading: boolean;
-  error: string | null;
+  errorMessage: string | null;
 
-  createTeacher: (data: CreateTeacherInput) => Promise<Teacher>;
-  createClass: (data: CreateClassInput) => Promise<ClassItem>;
+  setErrorMessage: React.Dispatch<React.SetStateAction<string | null>>;
+  createTeacher: (data: CreateTeacherInput) => Promise<boolean>;
+  createClass: (data: CreateClassInput) => Promise<boolean>;
 };
 
-export const ClassDataContext = createContext<
-  ClassDataContextType | undefined
->(undefined);
+export const ClassDataContext = createContext<ClassDataContextType | undefined>(
+  undefined,
+);

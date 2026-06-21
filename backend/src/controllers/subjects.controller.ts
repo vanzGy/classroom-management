@@ -6,15 +6,13 @@ export const getSubjects: RequestHandler = async (req, res) => {
     const subjects = await subjectModel.getSubjects();
 
     res.status(201).json({
-      success: true,
       data: subjects,
     });
   } catch (error) {
     console.error("Get subjects error:", error);
 
     res.status(500).json({
-      success: false,
-      message: "Failed to retrieve subjects",
+      error: "Failed to retrieve subjects",
     });
   }
 };

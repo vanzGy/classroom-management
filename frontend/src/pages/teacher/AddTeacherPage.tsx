@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   FormControl,
   MenuItem,
@@ -14,7 +15,7 @@ import CustomFormHelperText from "../../components/CustomFormHelperText";
 import ContentBox from "../../components/ContentBox";
 import type { CreateTeacherInput, Teacher } from "../../type/dataTypes";
 import { useClassData } from "../../hooks/useClassData";
-
+import { useNavigate } from "react-router";
 
 type AddTeacherForm = {
   name: string;
@@ -31,9 +32,9 @@ const validateEmail = (value: string, teachers: Teacher[]) => {
   if (!value.trim()) {
     return "Email is required.";
   }
-  if(teachers.find((teacher)=> teacher.email === value.toLocaleLowerCase())) {
-      return "This email have been register.";
-    }
+  if (teachers.find((teacher) => teacher.email === value.toLocaleLowerCase())) {
+    return "This email have been register.";
+  }
 
   if (!emailRegex.test(value.toLocaleLowerCase())) {
     return "This email address is invalid.";
@@ -61,8 +62,14 @@ const validatePhoneNumber = (value: string) => {
 };
 
 function AddTeacherPage() {
-    const { subjects, teachers, createTeacher } =
-  useClassData();
+  const { subjects, teachers, createTeacher, errorMessage, setErrorMessage } =
+    useClassData();
+  const navigate = useNavigate();
+
+  const handleTeacher = () => {
+    setErrorMessage(null);
+    navigate("/teacher");
+  };
   const [form, setForm] = useState<CreateTeacherInput>({
     name: "",
     subjectId: "",
@@ -127,10 +134,10 @@ function AddTeacherPage() {
 
     if (!isValid) return;
 
-    console.log("Form submitted:", form);
-
-    // Later you can call your API here
-    await createTeacher(form)
+    const result = await createTeacher(form);
+    if (result) {
+      handleTeacher();
+    }
   };
   return (
     <Box
@@ -181,7 +188,7 @@ function AddTeacherPage() {
               {errors.name && (
                 <CustomFormHelperText
                   message={errors.name}
-                  sx={{ margin: "0" }}
+                  // sx={{ margin: "0" }}
                 />
               )}
             </FormControl>
@@ -263,16 +270,41 @@ function AddTeacherPage() {
       <Box
         sx={{
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: "space-between",
           gap: 2,
         }}
       >
-        <CustomButton variant="contained" size="large">
-          Back
-        </CustomButton>
-        <CustomButton type="submit" variant="contained" size="large">
-          Add Teacher
-        </CustomButton>
+        <Alert
+          severity="error"
+          onClose={() => setErrorMessage(null)}
+          sx={{
+            visibility: errorMessage ? "block" : "hidden",
+          }}
+        >
+          {errorMessage}
+        </Alert>
+
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "flex-end",
+            gap: 2,
+          }}
+        >
+          <CustomButton
+            variant="contained"
+            size="large"
+            onClick={() => {
+              setErrorMessage(null);
+              navigate(-1);
+            }}
+          >
+            Back
+          </CustomButton>
+          <CustomButton type="submit" variant="contained" size="large">
+            Add Teacher
+          </CustomButton>
+        </Box>
       </Box>
     </Box>
   );

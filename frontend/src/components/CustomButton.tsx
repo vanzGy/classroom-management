@@ -1,7 +1,7 @@
 import Button, { type ButtonProps } from "@mui/material/Button";
 import type { SxProps, Theme } from "@mui/material/styles";
 
-type ButtonStyleType = "primary" | "header" | "danger" | "none";
+type ButtonStyleType = "primary" | "header" | "secondary" | "danger" | "none";
 
 type CustomButtonProps = ButtonProps & {
   buttonType?: ButtonStyleType;
@@ -13,9 +13,6 @@ const buttonStyles: Record<ButtonStyleType, SxProps<Theme>> = {
   primary: {
     backgroundColor: "primary.main",
     color: "white",
-    "&:hover": {
-      backgroundColor: "darkblue",
-    },
   },
   header: {
     backgroundColor: "white",
@@ -23,10 +20,12 @@ const buttonStyles: Record<ButtonStyleType, SxProps<Theme>> = {
     fontSize: "16px",
     fontWeight: 700,
     height: "inherit",
-    "&:hover": {
-      backgroundColor: "darkgray",
-    },
     borderRadius: "0px",
+  },
+  secondary: {
+    backgroundColor: "white",
+    color: "primary.main",
+    borderColor: "primary.main",
   },
   danger: {
     backgroundColor: "red",
@@ -36,8 +35,8 @@ const buttonStyles: Record<ButtonStyleType, SxProps<Theme>> = {
     },
   },
   none: {
-    padding:0
-  }
+    padding: 0,
+  },
 };
 
 export default function CustomButton({
@@ -49,7 +48,7 @@ export default function CustomButton({
 }: CustomButtonProps) {
   return (
     <Button
-          variant={variant}
+      variant={variant}
       sx={[
         {
           textTransform: "none",
@@ -59,7 +58,6 @@ export default function CustomButton({
         buttonStyles[buttonType],
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
-
       {...props}
     >
       {children}

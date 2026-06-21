@@ -2,6 +2,7 @@ import axios from "axios";
 import type {
   ClassItem,
   CreateClassInput,
+  CreateClassRes,
   CreateTeacherInput,
   Level,
   Subject,
@@ -16,7 +17,6 @@ type ApiResponse<T> = {
   success: boolean;
   data: T;
 };
-
 
 export const classApi = {
   getClasses: async () => {
@@ -40,12 +40,23 @@ export const classApi = {
   },
 
   createTeacher: async (data: CreateTeacherInput) => {
-    const response = await api.post<Teacher>("/teachers", data);
-    return response.data;
+    const formattedData = {
+      ...data,
+      email: data.email.toLocaleLowerCase(),
+      contactNumber: data.contactNumber.trim(),
+    };
+    const response = await api.post<ApiResponse<Teacher>>(
+      "/teachers",
+      formattedData,
+    );
+    return response.data.data;
   },
 
   createClass: async (data: CreateClassInput) => {
-    const response = await api.post<ClassItem>("/classes", data);
-    return response.data;
+    const response = await api.post<ApiResponse<CreateClassRes>>(
+      "/classes",
+      data,
+    );
+    return response.data.data;
   },
 };
