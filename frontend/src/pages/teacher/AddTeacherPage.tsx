@@ -16,6 +16,7 @@ import ContentBox from "../../components/ContentBox";
 import type { CreateTeacherInput, Teacher } from "../../type/dataTypes";
 import { useClassData } from "../../hooks/useClassData";
 import { useNavigate } from "react-router";
+import TitleTypography from "../../components/TitleTypography";
 
 type AddTeacherForm = {
   name: string;
@@ -32,18 +33,17 @@ const validateEmail = (value: string, teachers: Teacher[]) => {
   if (!value.trim()) {
     return "Email is required.";
   }
-  if (teachers.find((teacher) => teacher.email === value.toLocaleLowerCase())) {
-    return "This email have been register.";
-  }
-
   if (!emailRegex.test(value.toLocaleLowerCase())) {
     return "This email address is invalid.";
+  }
+  if (teachers.find((teacher) => teacher.email === value.toLocaleLowerCase())) {
+    return "This email have been register.";
   }
 
   return "";
 };
 
-const validatePhoneNumber = (value: string) => {
+const validatePhoneNumber = (value: string, teachers: Teacher[]) => {
   if (!value.trim()) {
     return "Phone number is required";
   }
@@ -51,11 +51,15 @@ const validatePhoneNumber = (value: string) => {
   // Remove spaces and dashes before checking
   const cleanedPhone = value.replace(/[\s-]/g, "");
 
+  if (teachers.find((teacher) => teacher.contactNumber === cleanedPhone)) {
+    return "This contact number have been used.";
+  }
+
   // Singapore phone number
   const sgPhoneRegex = /^(\+65)?[689]\d{7}$/;
 
   if (!sgPhoneRegex.test(cleanedPhone)) {
-    return "This work contact number is invalid.";
+    return "This work contact number is invalid. Please enter Singapore phone number.";
   }
 
   return "";
@@ -72,7 +76,7 @@ function AddTeacherPage() {
   };
   const [form, setForm] = useState<CreateTeacherInput>({
     name: "",
-    subjectId: "",
+    subject: "",
     email: "",
     contactNumber: "",
   });
@@ -85,14 +89,19 @@ function AddTeacherPage() {
     if (!form.name.trim()) {
       newErrors.name = "Name is required";
     }
-    if (!form.subjectId) {
+    if (!form.subject) {
       newErrors.subjectId = "Subject is required";
     }
-    if (validateEmail(form.email, teachers)) {
-      newErrors.email = validateEmail(form.email, teachers);
+    const emailValidateMessage = validateEmail(form.email, teachers);
+    if (emailValidateMessage) {
+      newErrors.email = emailValidateMessage;
     }
-    if (validatePhoneNumber(form.contactNumber)) {
-      newErrors.contactNumber = validatePhoneNumber(form.contactNumber);
+    const numberValidateMessage = validatePhoneNumber(
+      form.contactNumber,
+      teachers,
+    );
+    if (numberValidateMessage) {
+      newErrors.contactNumber = numberValidateMessage;
     }
 
     setErrors(newErrors);
@@ -133,8 +142,12 @@ function AddTeacherPage() {
     const isValid = validateForm();
 
     if (!isValid) return;
-
-    const result = await createTeacher(form);
+    const formattedForm = {
+      ...form,
+      email: form.email.toLocaleLowerCase(),
+      contactNumber: form.contactNumber.replace(/[\s-]/g, ""),
+    };
+    const result = await createTeacher(formattedForm);
     if (result) {
       handleTeacher();
     }
@@ -158,12 +171,11 @@ function AddTeacherPage() {
           alignItems: "center",
         }}
       >
-        <Typography variant="h3">Add Teacher</Typography>
+        <TitleTypography variant="h4">Add Teacher</TitleTypography>
       </Box>
 
       <ContentBox
         sx={{
-          backgroundColor: "white",
           display: "flex",
         }}
       >
@@ -196,8 +208,8 @@ function AddTeacherPage() {
               <Typography>Subject</Typography>
 
               <Select
-                name="subjectId"
-                value={form.subjectId}
+                name="subject"
+                value={form.subject}
                 onChange={handleSelectChange}
                 displayEmpty
                 renderValue={(selected) => {
@@ -209,7 +221,7 @@ function AddTeacherPage() {
                     );
                   }
 
-                  return subjects.find((subject) => subject.id === selected)
+                  return subjects.find((subject) => subject.name === selected)
                     ?.name;
                 }}
               >
@@ -218,7 +230,7 @@ function AddTeacherPage() {
                 </MenuItem>
 
                 {subjects.map((subject) => (
-                  <MenuItem key={subject.id} value={subject.id}>
+                  <MenuItem key={subject.name} value={subject.name}>
                     {subject.name}
                   </MenuItem>
                 ))}
@@ -292,6 +304,7 @@ function AddTeacherPage() {
           }}
         >
           <CustomButton
+            buttonType="back"
             variant="contained"
             size="large"
             onClick={() => {

@@ -1,7 +1,15 @@
 import Button, { type ButtonProps } from "@mui/material/Button";
 import type { SxProps, Theme } from "@mui/material/styles";
+import AddIcon from "@mui/icons-material/Add";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
-type ButtonStyleType = "primary" | "header" | "secondary" | "danger" | "none";
+type ButtonStyleType =
+  | "primary"
+  | "header"
+  | "back"
+  | "danger"
+  | "none"
+  | "add";
 
 type CustomButtonProps = ButtonProps & {
   buttonType?: ButtonStyleType;
@@ -22,7 +30,7 @@ const buttonStyles: Record<ButtonStyleType, SxProps<Theme>> = {
     height: "inherit",
     borderRadius: "0px",
   },
-  secondary: {
+  back: {
     backgroundColor: "white",
     color: "primary.main",
     borderColor: "primary.main",
@@ -36,6 +44,10 @@ const buttonStyles: Record<ButtonStyleType, SxProps<Theme>> = {
   },
   none: {
     padding: 0,
+  },
+  add: {
+    display: "flex",
+    flexDirection: "row",
   },
 };
 
@@ -60,6 +72,8 @@ export default function CustomButton({
       ]}
       {...props}
     >
+      {buttonType === "add" && <AddIcon />}
+      {buttonType === "back" && <ArrowBackIcon />}
       {children}
     </Button>
   );

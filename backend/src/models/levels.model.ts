@@ -9,3 +9,16 @@ export const getLevels = async () => {
 
   return result.rows;
 };
+
+export const findLevelIdByName = async (name: string) => {
+  const result = await pool.query(
+    `
+    SELECT id
+    FROM levels
+    WHERE LOWER(name) = LOWER($1)
+    `,
+    [name]
+  );
+
+  return result.rows[0]?.id;
+};

@@ -1,6 +1,8 @@
 import { RequestHandler } from "express";
 import * as classModel from "../models/classes.model";
 import { findTeacherIdByEmail } from "../models/teachers.model";
+import { findLevelIdByName } from "../models/levels.model";
+import { validateRequiredString } from "../helpers/validation";
 
 interface classRes {
   id: string;
@@ -11,16 +13,27 @@ interface classRes {
 
 export const createClass: RequestHandler = async (req, res) => {
   try {
-    const { name, levelId, teacherEmail } = req.body;
-
-    if (!name || !levelId || !teacherEmail) {
-      res.status(400).json({
-        error: "Class name, level and teacher are required",
-      });
-      return;
+    const { name, level, teacherEmail } = req.body;
+    const validationError =
+      validateRequiredString(name, "name", "Class name") ||
+      validateRequiredString(level, "level", "Level") ||
+      validateRequiredString(teacherEmail, "teacherEmail", "Teacher Email");
+    if (validationError) {
+      return res.status(400).json(validationError);
     }
 
+    const levelId = await findLevelIdByName(level);
+    if (!levelId) {
+      res.status(400).json({
+        error: "Unable to find the level.",
+      });
+    }
     const teacherId = await findTeacherIdByEmail(teacherEmail);
+    if (!teacherId) {
+      res.status(400).json({
+        error: "Unable to find the teacher.",
+      });
+    }
     const newClass = await classModel.createClass(
       name,
       Number(levelId),
@@ -71,7 +84,7 @@ export const getClasses: RequestHandler = async (req, res) => {
         name: classItem.teacherName,
       },
     }));
-    res.json({
+    res.status(200).json({
       data: formattedClasses,
     });
   } catch (error) {

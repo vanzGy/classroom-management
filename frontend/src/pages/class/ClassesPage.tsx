@@ -6,6 +6,7 @@ import EmptyBox from "../../components/EmptyBox";
 import CustomTable from "../../components/CustomTable";
 import { useClassData } from "../../hooks/useClassData";
 import type { ClassItem } from "../../type/dataTypes";
+import TitleTypography from "../../components/TitleTypography";
 
 const classesColumns: {
   key: keyof ClassItem;
@@ -51,16 +52,16 @@ export default function ClassesPage() {
           alignItems: "center",
         }}
       >
-        <Typography variant="h3">Classes</Typography>
-        <CustomButton onClick={() => handleCreateClass()}>
+        <TitleTypography variant="h4">Classes</TitleTypography>
+        <CustomButton onClick={() => handleCreateClass()} buttonType="add">
           Add Class
         </CustomButton>
       </Box>
 
       <ContentBox
         sx={{
-          backgroundColor: "white",
           minHeight: "600px",
+          maxHeight: "600px",
           display: "flex",
         }}
       >
@@ -81,6 +82,7 @@ export default function ClassesPage() {
                 There is no existing classes yet.
               </Typography>
               <CustomButton
+                buttonType="add"
                 component={NavLink}
                 onClick={() => handleCreateClass()}
               >

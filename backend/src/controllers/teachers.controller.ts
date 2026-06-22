@@ -1,21 +1,62 @@
 import { RequestHandler } from "express";
 import * as teacherModel from "../models/teachers.model";
+import { getSubjects } from "./subjects.controller";
+import { findSubjectIdByName } from "../models/subjects.model";
+import {
+  validateEmail,
+  validatePhoneNumber,
+  validateRequiredString,
+} from "../helpers/validation";
+import { formatEmail, formatContactNumber } from "../helpers/formatValue";
 
 export const createTeacher: RequestHandler = async (req, res) => {
   try {
-    const { name, email, contactNumber, subjectId } = req.body;
+    const { name, email, contactNumber, subject } = req.body;
+    const validationError =
+      validateRequiredString(name, "name", "Teacher name") ||
+      validateRequiredString(email, "email", "Email") ||
+      validateRequiredString(
+        contactNumber,
+        "contactNumber",
+        "Contact number"
+      ) ||
+      validateRequiredString(subject, "subject", "Subject");
 
-    if (!name || !email || !contactNumber || !subjectId) {
+    if (validationError) {
+      return res.status(400).json(validationError);
+    }
+
+    const formattedEmail = formatEmail(email);
+    const validateEmailMessage = validateEmail(formattedEmail);
+    if (validateEmailMessage) {
       res.status(400).json({
-        error: "Name, email, contact number and subject are required",
+        error: validateEmailMessage,
       });
       return;
     }
 
+    const formattedContactNumber = formatContactNumber(contactNumber);
+    const validateContactNumberMessage = validatePhoneNumber(
+      formattedContactNumber
+    );
+    if (validateContactNumberMessage) {
+      res.status(400).json({
+        error: validateContactNumberMessage,
+      });
+      return;
+    }
+
+    const subjectId = await findSubjectIdByName(subject);
+    if (!subjectId) {
+      res.status(400).json({
+        error: "Unable to find the subjects.",
+      });
+    }
+
     const teacher = await teacherModel.createTeacher(
       name,
-      email,
-      contactNumber,
+      formattedEmail,
+      formattedContactNumber,
       Number(subjectId)
     );
 
@@ -26,8 +67,20 @@ export const createTeacher: RequestHandler = async (req, res) => {
     console.error("Create teacher error:", error);
 
     if (error.code === "23505") {
+      let errorMessage = "";
+      if (error.constraint === "teachers_unique_name") {
+        errorMessage = "Teacher already exists";
+      }
+
+      if (error.constraint === "classes_unique_number") {
+        errorMessage = "This contact number is used.";
+      }
+
+      if (error.constraint === "classes_unique_email") {
+        errorMessage = "This email is used.";
+      }
       res.status(400).json({
-        error: "Email already exists",
+        error: errorMessage,
       });
       return;
     }
@@ -49,7 +102,7 @@ export const getTeachers: RequestHandler = async (req, res) => {
   try {
     const teachers = await teacherModel.getTeachers();
 
-    res.status(201).json({
+    res.status(200).json({
       data: teachers,
     });
   } catch (error) {

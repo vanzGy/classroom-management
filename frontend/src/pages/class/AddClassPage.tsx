@@ -17,6 +17,7 @@ import ContentBox from "../../components/ContentBox";
 import { useClassData } from "../../hooks/useClassData";
 import type { CreateClassInput } from "../../type/dataTypes";
 import { useNavigate } from "react-router";
+import TitleTypography from "../../components/TitleTypography";
 
 type AddClassForm = {
   levelId: string;
@@ -45,7 +46,6 @@ function AddClassPage() {
     return !teacherHasClass;
   });
 
-  console.log("listOfNoClassTeachers", listOfNoClassTeachers);
   const navigate = useNavigate();
 
   const handleCreateTeacher = () => {
@@ -53,7 +53,7 @@ function AddClassPage() {
     navigate("/teacher/create");
   };
   const [form, setForm] = useState<CreateClassInput>({
-    levelId: "",
+    level: "",
     name: "",
     teacherEmail: "",
   });
@@ -63,7 +63,7 @@ function AddClassPage() {
   const validateForm = () => {
     const newErrors: AddClassErrors = {};
 
-    if (!form.levelId) {
+    if (!form.level) {
       newErrors.levelId = "Class level is required";
     }
 
@@ -138,12 +138,11 @@ function AddClassPage() {
           alignItems: "center",
         }}
       >
-        <Typography variant="h3">Add Class</Typography>
+        <TitleTypography variant="h4">Add Class</TitleTypography>
       </Box>
 
       <ContentBox
         sx={{
-          backgroundColor: "white",
           display: "flex",
         }}
       >
@@ -160,8 +159,8 @@ function AddClassPage() {
               <Typography>Class Level</Typography>
 
               <Select
-                name="levelId"
-                value={form.levelId}
+                name="level"
+                value={form.level}
                 onChange={handleSelectChange}
                 displayEmpty
                 renderValue={(selected) => {
@@ -173,7 +172,7 @@ function AddClassPage() {
                     );
                   }
 
-                  return levels.find((level) => level.id === selected)?.name;
+                  return levels.find((level) => level.name === selected)?.name;
                 }}
               >
                 <MenuItem value="" disabled>
@@ -181,7 +180,7 @@ function AddClassPage() {
                 </MenuItem>
 
                 {levels.map((level) => (
-                  <MenuItem key={level.id} value={level.id}>
+                  <MenuItem key={level.name} value={level.name}>
                     {level.name}
                   </MenuItem>
                 ))}
@@ -290,7 +289,7 @@ function AddClassPage() {
           <CustomButton
             variant="contained"
             size="large"
-            buttonType="secondary"
+            buttonType="back"
             onClick={() => {
               setErrorMessage(null);
               navigate(-1);

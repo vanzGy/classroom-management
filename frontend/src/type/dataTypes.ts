@@ -39,12 +39,12 @@ export type CreateTeacherInput = {
   name: string;
   email: string;
   contactNumber: string;
-  subjectId: string;
+  subject: string;
 };
 
 export type CreateClassInput = {
   name: string;
-  levelId: string;
+  level: string;
   teacherEmail: string;
 };
 

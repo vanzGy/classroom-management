@@ -5,7 +5,7 @@ export const getLevels: RequestHandler = async (req, res) => {
   try {
     const levels = await levelModel.getLevels();
 
-    res.status(201).json({
+    res.status(200).json({
       data: levels,
     });
   } catch (error) {

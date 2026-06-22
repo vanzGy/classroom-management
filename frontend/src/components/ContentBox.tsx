@@ -12,6 +12,7 @@ const ContentBox = ({ children, sx, ...props }: ContentBoxProps) => {
         minHeight: "400px",
         padding: "20px 20px 20px 20px",
         borderRadius: "20px",
+        overflow: "auto",
         ...sx,
       }}
       {...props}

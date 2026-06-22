@@ -9,3 +9,16 @@ export const getSubjects = async () => {
 
   return result.rows;
 };
+
+export const findSubjectIdByName = async (name: string) => {
+  const result = await pool.query(
+    `
+    SELECT id
+    FROM subjects
+    WHERE LOWER(name) = LOWER($1)
+    `,
+    [name]
+  );
+
+  return result.rows[0]?.id;
+};

@@ -6,6 +6,7 @@ import EmptyBox from "../../components/EmptyBox";
 import { useClassData } from "../../hooks/useClassData";
 import CustomTable from "../../components/CustomTable";
 import type { Teacher } from "../../type/dataTypes";
+import TitleTypography from "../../components/TitleTypography";
 
 const teacherColumns: {
   key: keyof Teacher;
@@ -33,7 +34,6 @@ export default function TeachersPage() {
     navigate("/teacher/create");
   };
   const { teachers } = useClassData();
-  console.log("teachers", teachers);
   return (
     <Box
       sx={{
@@ -51,18 +51,16 @@ export default function TeachersPage() {
           alignItems: "center",
         }}
       >
-        <Typography variant="h3">Teachers</Typography>
-        <CustomButton onClick={() => handleCreateTeacher()}>
+        <TitleTypography variant="h4">Teachers</TitleTypography>
+        <CustomButton onClick={() => handleCreateTeacher()} buttonType="add">
           Add Teacher
         </CustomButton>
       </Box>
 
       <ContentBox
         sx={{
-          backgroundColor: "white",
           minHeight: "600px",
-          // alignItems: "center",
-          // justifyContent: "center",
+          maxHeight: "600px",
           display: "flex",
         }}
       >
@@ -74,6 +72,7 @@ export default function TeachersPage() {
               There is no existing teachers yet.
             </Typography>
             <CustomButton
+              buttonType="add"
               component={NavLink}
               onClick={() => handleCreateTeacher()}
             >
