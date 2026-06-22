@@ -66,7 +66,7 @@ export default function ClassDataProvider({
         }
       } catch {
         if (!ignore) {
-          setErrorMessage("Failed to load school data.");
+          setErrorMessage("Failed to load data.");
         }
       } finally {
         if (!ignore) {
