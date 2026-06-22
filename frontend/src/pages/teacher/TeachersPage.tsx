@@ -67,7 +67,15 @@ export default function TeachersPage() {
         {teachers.length > 0 ? (
           <CustomTable columns={teacherColumns} rows={teachers} />
         ) : (
-          <EmptyBox>
+          <EmptyBox
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              minHeight: "inherit",
+              minWidth: "100%",
+            }}
+          >
             <Typography sx={{ fontStyle: "strong" }}>
               There is no existing teachers yet.
             </Typography>

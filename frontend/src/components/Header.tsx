@@ -1,7 +1,9 @@
-import { AppBar, Toolbar, Typography, Box } from "@mui/material";
+import { AppBar, Toolbar, Box } from "@mui/material";
 import CustomButton from "./CustomButton";
 import { NavLink } from "react-router";
 import { useClassData } from "../hooks/useClassData";
+import TitleTypography from "./TitleTypography";
+import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 
 const navItems = [
   { label: "Classes", path: "/class" },
@@ -19,23 +21,37 @@ export default function Header() {
       }}
     >
       <Toolbar>
-        <Typography
-          variant="h6"
-          component={NavLink}
-          to="/class"
+        <Box
           sx={{
-            color: "#006bb3",
-            textDecoration: "none",
-            fontSize: "24px",
-            mr: 4,
-            fontWeight: 900,
-          }}
-          onClick={() => {
-            setErrorMessage(null);
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
           }}
         >
-          School Portal
-        </Typography>
+          <SchoolOutlinedIcon
+            sx={{
+              color: "#006bb3",
+              fontSize: "30px",
+              fontWeight: 900,
+            }}
+          />
+          <TitleTypography
+            variant="h6"
+            component={NavLink}
+            sx={{
+              color: "#006bb3",
+              textDecoration: "none",
+              fontSize: "24px",
+              mr: 4,
+              fontWeight: 900,
+            }}
+            onClick={() => {
+              setErrorMessage(null);
+            }}
+          >
+            School Portal
+          </TitleTypography>
+        </Box>
 
         <Box sx={{ flexGrow: 1, display: "flex", gap: 1, height: "100%" }}>
           {navItems.map((item) => (
