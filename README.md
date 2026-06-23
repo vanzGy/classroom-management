@@ -44,7 +44,7 @@ The following assumptions were made when designing this project:
 5. Subject and level values should not be typed freely by users because they are fixed reference data.
 6. Teacher email should be unique because email is used to identify a teacher.
 7. Class name should be unique to avoid duplicate class records.
-8. The project is designed for internal school administration, not public user registration.
+8. Teacher contact number must be Singapore contact number.
 9. Initial subject and level data can be seeded when the database container starts.
 10. Docker is used so recruiters can run the project without manually installing PostgreSQL or setting up the schema.
 
@@ -236,7 +236,7 @@ This is better than asking the recruiter to manually install PostgreSQL, create 
 With Docker, the recruiter can run:
 
 ```bash
-docker compose up --build
+docker compose -f dockerfile-compose up --build
 ```
 
 The project will start with the correct environment, database, tables, and seed data.
@@ -247,17 +247,17 @@ The project will start with the correct environment, database, tables, and seed 
 
 ### Class APIs
 
-| Method | Endpoint              | Purpose            |
-| ------ | --------------------- | ------------------ |
-| `GET`  | `/api/classes`        | Get all classes    |
-| `POST` | `/api/classes/create` | Create a new class |
+| Method | Endpoint       | Purpose            |
+| ------ | -------------- | ------------------ |
+| `GET`  | `/api/classes` | Get all classes    |
+| `POST` | `/api/classes` | Create a new class |
 
 ### Teacher APIs
 
-| Method | Endpoint               | Purpose              |
-| ------ | ---------------------- | -------------------- |
-| `GET`  | `/api/teachers`        | Get all teachers     |
-| `POST` | `/api/teachers/create` | Create a new teacher |
+| Method | Endpoint        | Purpose              |
+| ------ | --------------- | -------------------- |
+| `GET`  | `/api/teachers` | Get all teachers     |
+| `POST` | `/api/teachers` | Create a new teacher |
 
 ### Subject APIs
 
@@ -524,8 +524,7 @@ Example error response:
 
 ```json
 {
-  "success": false,
-  "message": "Teacher email already exists"
+  "error": "Teacher email already exists"
 }
 ```
 
@@ -533,7 +532,6 @@ Example success response:
 
 ```json
 {
-  "success": true,
   "data": {
     "id": "teacher-id",
     "name": "John Tan"
@@ -556,25 +554,6 @@ This project includes basic secure coding practices:
 - Database credentials should be stored in `.env` files.
 - Sensitive files should not be committed to GitHub.
 - SQL queries should use parameterized queries to reduce SQL injection risk.
-
----
-
-## Why This Project Is Useful for Recruiters
-
-This project shows that the developer understands:
-
-- Full-stack project structure
-- React with TypeScript
-- Reusable frontend components
-- Context-based state management
-- Express backend structure
-- PostgreSQL relational design
-- Foreign key relationships
-- Backend validation
-- Error handling
-- Docker-based local development
-- Database seeding
-- Clean project documentation
 
 ---
 
