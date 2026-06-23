@@ -19,13 +19,6 @@ app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Backend is running" });
 });
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    message: "Backend is workings",
-  });
-});
-
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
