@@ -42,7 +42,7 @@ The following assumptions were made when designing this project:
 3. A teacher must belong to one subject.
 4. A class must belong to one level.
 5. Subject and level values should not be typed freely by users because they are fixed reference data.
-6. Teacher email should be unique because email is used to identify a teacher.
+6. Teacher name and email should be unique because email and name is used to identify a teacher.
 7. Class name should be unique to avoid duplicate class records.
 8. Teacher contact number must be Singapore contact number.
 9. Initial subject and level data can be seeded when the database container starts.
@@ -236,7 +236,7 @@ This is better than asking the recruiter to manually install PostgreSQL, create 
 With Docker, the recruiter can run:
 
 ```bash
-docker compose -f dockerfile-compose up --build
+docker compose -f docker-compose.yml up --build
 ```
 
 The project will start with the correct environment, database, tables, and seed data.
@@ -306,7 +306,7 @@ The project will start with the correct environment, database, tables, and seed 
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/vanzGy/classroom-management.git
 cd <your-project-folder>
 ```
 
@@ -320,9 +320,9 @@ Example backend `.env`:
 
 ```env
 PORT=5000
-DB_HOST=db
+DB_HOST=localhost
 DB_PORT=5432
-DB_NAME=classroom_db
+DB_NAME=classroom
 DB_USER=postgres
 DB_PASSWORD=postgres
 ```
@@ -333,6 +333,14 @@ Example frontend `.env`:
 VITE_API_URL=http://localhost:5000/api
 ```
 
+Example root project `.env`:
+
+```env
+DB_NAME=classroom
+DB_USER=postgres
+DB_PASSWORD=postgres
+```
+
 The exact values may be different depending on your `docker-compose.yml`.
 
 ---
@@ -340,7 +348,7 @@ The exact values may be different depending on your `docker-compose.yml`.
 ### 3. Start the Project
 
 ```bash
-docker compose up --build
+docker compose -f docker-compose.yml up --build
 ```
 
 This command will:
@@ -359,7 +367,7 @@ This command will:
 To run the project in the background:
 
 ```bash
-docker compose up -d --build
+docker compose -f docker-compose.yml up -d --build
 ```
 
 ---
@@ -367,7 +375,7 @@ docker compose up -d --build
 ### 5. Stop the Project
 
 ```bash
-docker compose down
+docker compose -f docker-compose.yml down
 ```
 
 ---
@@ -377,13 +385,13 @@ docker compose down
 Use this if you want to reset the database and run the seed script again.
 
 ```bash
-docker compose down -v
+docker compose -f docker-compose.yml down -v
 ```
 
 Then start again:
 
 ```bash
-docker compose up --build
+docker compose -f docker-compose.yml up --build
 ```
 
 ---
@@ -409,7 +417,7 @@ docker ps -a
 ### View Backend Logs
 
 ```bash
-docker compose logs backend
+docker compose logs classroom_backend
 ```
 
 ---
@@ -417,7 +425,7 @@ docker compose logs backend
 ### View Frontend Logs
 
 ```bash
-docker compose logs frontend
+docker compose logs classroom_frontend
 ```
 
 ---
@@ -425,7 +433,7 @@ docker compose logs frontend
 ### View Database Logs
 
 ```bash
-docker compose logs db
+docker compose logs classroom_postgres
 ```
 
 ---
@@ -433,7 +441,7 @@ docker compose logs db
 ### Enter Backend Container
 
 ```bash
-docker compose exec backend sh
+docker compose exec classroom_backend sh
 ```
 
 ---
@@ -441,7 +449,7 @@ docker compose exec backend sh
 ### Enter Database Container
 
 ```bash
-docker compose exec db sh
+docker compose exec classroom_postgres sh
 ```
 
 ---
@@ -449,7 +457,7 @@ docker compose exec db sh
 ### Connect to PostgreSQL Inside Docker
 
 ```bash
-docker compose exec db psql -U postgres -d classroom_db
+docker compose exec db psql -U postgres -d classroom
 ```
 
 ---
@@ -532,10 +540,14 @@ Example success response:
 
 ```json
 {
-  "data": {
-    "id": "teacher-id",
-    "name": "John Tan"
-  }
+  "data": [
+    {
+      "name": "Mary Minland",
+      "email": "mm_1993@gmail.com",
+      "contactNumber": "65483932",
+      "subject": "Science"
+    }
+  ]
 }
 ```
 
@@ -577,12 +589,12 @@ Possible future improvements include:
 If your `docker-compose.yml` uses different service names, update commands such as:
 
 ```bash
-docker compose logs backend
-docker compose logs frontend
-docker compose logs db
+docker compose logs classroom_backend
+docker compose logs classroom_frontend
+docker compose logs classroom_postgres
 ```
 
-For example, if your database service is called `postgres` instead of `db`, use:
+For example, if your database service is called `postgres` instead of `classroom_postgres`, use:
 
 ```bash
 docker compose logs postgres
