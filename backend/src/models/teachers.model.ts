@@ -44,7 +44,6 @@ export const findTeacherIdByEmail = async (email: string) => {
 export const getTeachers = async () => {
   const result = await pool.query(`
     SELECT
-      t.id,
       t.name,
       t.email,
       t.contact_number AS "contactNumber",
