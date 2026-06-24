@@ -327,12 +327,6 @@ DB_USER=postgres
 DB_PASSWORD=postgres
 ```
 
-Example frontend `.env`:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
 Example root project `.env`:
 
 ```env
