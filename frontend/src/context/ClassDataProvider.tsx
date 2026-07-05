@@ -94,6 +94,18 @@ export default function ClassDataProvider({
     }
   }
 
+  async function editTeacher(data: CreateTeacherInput) {
+    try {
+      console.log("data", data);
+      // const newTeacher = await classApi.createTeacher(data);
+      // setTeachers((currentTeachers) => [...currentTeachers, newTeacher]);
+      return true;
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error));
+      return false;
+    }
+  }
+
   async function createClass(data: CreateClassInput) {
     try {
       const formTeacherName = teachers.find(
@@ -132,6 +144,7 @@ export default function ClassDataProvider({
     errorMessage,
     setErrorMessage,
     createTeacher,
+    editTeacher,
     createClass,
   };
 

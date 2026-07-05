@@ -1,39 +1,59 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import CustomButton from "../../components/CustomButton";
 import { NavLink, useNavigate } from "react-router";
 import ContentBox from "../../components/ContentBox";
 import EmptyBox from "../../components/EmptyBox";
 import { useClassData } from "../../hooks/useClassData";
 import CustomTable from "../../components/CustomTable";
-import type { Teacher } from "../../type/dataTypes";
+import { type Teacher } from "../../type/dataTypes";
 import TitleTypography from "../../components/TitleTypography";
-
-const teacherColumns: {
-  key: keyof Teacher;
-  label: string;
-}[] = [
-  {
-    key: "name",
-    label: "Name",
-  },
-  { key: "subject", label: "Subject" },
-  {
-    key: "email",
-    label: "Email",
-  },
-  {
-    key: "contactNumber",
-    label: "Work contact",
-  },
-];
 
 export default function TeachersPage() {
   const navigate = useNavigate();
 
   const handleCreateTeacher = () => {
-    navigate("/teacher/create");
+    navigate("/teacher/form");
   };
+
+  const handleEditTeacher = (teacher: Teacher) => {
+    navigate("/teacher/form", { state: { teacher: teacher, edit: true } });
+  };
+
   const { teachers } = useClassData();
+
+  const teacherColumns: {
+    key: keyof Teacher;
+    label: string;
+    render?: (row: Teacher) => React.ReactNode;
+  }[] = [
+    {
+      key: "name",
+      label: "Name",
+    },
+    { key: "subject", label: "Subject" },
+    {
+      key: "email",
+      label: "Email",
+    },
+    {
+      key: "contactNumber",
+      label: "Work contact",
+    },
+    {
+      key: "action",
+      label: "Action",
+      render: (row) => (
+        <Button
+          onClick={() => {
+            handleEditTeacher(row);
+          }}
+        >
+          Edit
+        </Button>
+      ),
+    },
+  ];
+
   return (
     <Box
       sx={{
@@ -65,7 +85,11 @@ export default function TeachersPage() {
         }}
       >
         {teachers.length > 0 ? (
-          <CustomTable columns={teacherColumns} rows={teachers} />
+          <CustomTable
+            columns={teacherColumns}
+            rows={teachers}
+            // tableType={true}
+          />
         ) : (
           <EmptyBox
             sx={{

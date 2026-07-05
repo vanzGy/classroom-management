@@ -5,5 +5,6 @@ const router = express.Router();
 
 router.get("/", teacherController.getTeachers);
 router.post("/", teacherController.createTeacher);
+router.patch("/", teacherController.editTeacher)
 
 export default router;

@@ -15,19 +15,23 @@ import CustomFormHelperText from "../../components/CustomFormHelperText";
 import ContentBox from "../../components/ContentBox";
 import type { CreateTeacherInput, Teacher } from "../../type/dataTypes";
 import { useClassData } from "../../hooks/useClassData";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import TitleTypography from "../../components/TitleTypography";
 
-type AddTeacherForm = {
+type TeacherForm = {
   name: string;
   subjectId: string;
   email: string;
   contactNumber: string;
 };
 
-type AddTeacherErrors = Partial<Record<keyof AddTeacherForm, string>>;
+type TeacherFormErrors = Partial<Record<keyof TeacherForm, string>>;
 
-const validateEmail = (value: string, teachers: Teacher[]) => {
+const validateEmail = (
+  value: string,
+  teachers: Teacher[],
+  selectedTeacher: Teacher | undefined,
+) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!value.trim()) {
@@ -36,14 +40,25 @@ const validateEmail = (value: string, teachers: Teacher[]) => {
   if (!emailRegex.test(value.toLocaleLowerCase())) {
     return "This email address is invalid.";
   }
-  if (teachers.find((teacher) => teacher.email === value.toLocaleLowerCase())) {
+  const currentTeachers = selectedTeacher
+    ? teachers.filter((teacher) => teacher.id !== selectedTeacher.id)
+    : teachers;
+  if (
+    currentTeachers.find(
+      (teacher) => teacher.email === value.toLocaleLowerCase(),
+    )
+  ) {
     return "This email have been register.";
   }
 
   return "";
 };
 
-const validatePhoneNumber = (value: string, teachers: Teacher[]) => {
+const validatePhoneNumber = (
+  value: string,
+  teachers: Teacher[],
+  selectedTeacher: Teacher | undefined,
+) => {
   if (!value.trim()) {
     return "Phone number is required";
   }
@@ -51,7 +66,12 @@ const validatePhoneNumber = (value: string, teachers: Teacher[]) => {
   // Remove spaces and dashes before checking
   const cleanedPhone = value.replace(/[\s-]/g, "");
 
-  if (teachers.find((teacher) => teacher.contactNumber === cleanedPhone)) {
+  const currentTeachers = selectedTeacher
+    ? teachers.filter((teacher) => teacher.id !== selectedTeacher.id)
+    : teachers;
+  if (
+    currentTeachers.find((teacher) => teacher.contactNumber === cleanedPhone)
+  ) {
     return "This contact number have been used.";
   }
 
@@ -66,25 +86,40 @@ const validatePhoneNumber = (value: string, teachers: Teacher[]) => {
 };
 
 function AddTeacherPage() {
-  const { subjects, teachers, createTeacher, errorMessage, setErrorMessage } =
-    useClassData();
+  const {
+    subjects,
+    teachers,
+    createTeacher,
+    errorMessage,
+    setErrorMessage,
+    editTeacher,
+  } = useClassData();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const selectedTeacher =
+    (location.state && location?.state.teacher) || undefined;
+  const edit = (location.state && location?.state.edit) || undefined;
 
   const handleTeacher = () => {
     setErrorMessage(null);
     navigate("/teacher");
   };
-  const [form, setForm] = useState<CreateTeacherInput>({
-    name: "",
-    subject: "",
-    email: "",
-    contactNumber: "",
-  });
+  const [form, setForm] = useState<CreateTeacherInput>(
+    selectedTeacher
+      ? selectedTeacher
+      : {
+          name: "",
+          subject: "",
+          email: "",
+          contactNumber: "",
+        },
+  );
 
-  const [errors, setErrors] = useState<AddTeacherErrors>({});
+  const [errors, setErrors] = useState<TeacherFormErrors>({});
 
   const validateForm = () => {
-    const newErrors: AddTeacherErrors = {};
+    const newErrors: TeacherFormErrors = {};
 
     if (!form.name.trim()) {
       newErrors.name = "Name is required";
@@ -92,13 +127,18 @@ function AddTeacherPage() {
     if (!form.subject) {
       newErrors.subjectId = "Subject is required";
     }
-    const emailValidateMessage = validateEmail(form.email, teachers);
+    const emailValidateMessage = validateEmail(
+      form.email,
+      teachers,
+      selectedTeacher,
+    );
     if (emailValidateMessage) {
       newErrors.email = emailValidateMessage;
     }
     const numberValidateMessage = validatePhoneNumber(
       form.contactNumber,
       teachers,
+      selectedTeacher,
     );
     if (numberValidateMessage) {
       newErrors.contactNumber = numberValidateMessage;
@@ -147,7 +187,9 @@ function AddTeacherPage() {
       email: form.email.toLocaleLowerCase(),
       contactNumber: form.contactNumber.replace(/[\s-]/g, ""),
     };
-    const result = await createTeacher(formattedForm);
+    const result = edit
+      ? await editTeacher(formattedForm)
+      : await createTeacher(formattedForm);
     if (result) {
       handleTeacher();
     }
@@ -171,7 +213,9 @@ function AddTeacherPage() {
           alignItems: "center",
         }}
       >
-        <TitleTypography variant="h4">Add Teacher</TitleTypography>
+        <TitleTypography variant="h4">
+          {edit ? "Edit Teacher" : "Add Teacher"}
+        </TitleTypography>
       </Box>
 
       <ContentBox

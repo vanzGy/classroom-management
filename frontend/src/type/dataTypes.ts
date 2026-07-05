@@ -9,10 +9,12 @@ export type Subject = {
 };
 
 export interface Teacher {
+  id: string;
   name: string;
   email: string;
   contactNumber: string;
   subject: string;
+  action: string;
 }
 
 export interface TeacherTableRow extends Teacher {
@@ -36,6 +38,7 @@ export type ClassItem = {
 };
 
 export type CreateTeacherInput = {
+  id: string;
   name: string;
   email: string;
   contactNumber: string;

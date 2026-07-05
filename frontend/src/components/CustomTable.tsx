@@ -1,4 +1,5 @@
 import {
+  Button,
   Paper,
   Table,
   TableBody,
@@ -19,20 +20,16 @@ type Column<T> = {
 type CustomTableProps<T> = {
   columns: Column<T>[];
   rows: T[];
+  tableType?: boolean;
 };
 
-const CustomTable = <T,>({
-  columns,
-  rows,
-}: CustomTableProps<T>) => {
+const CustomTable = <T,>({ columns, rows, tableType }: CustomTableProps<T>) => {
   return (
     <TableContainer component={Paper}>
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell sx={{ fontWeight: "bold", width: 80 }}>
-                #
-              </TableCell>
+            <TableCell sx={{ fontWeight: "bold", width: 80 }}>#</TableCell>
             {columns.map((column) => (
               <TableCell
                 key={String(column.key)}
@@ -45,6 +42,16 @@ const CustomTable = <T,>({
                 {column.label}
               </TableCell>
             ))}
+            {tableType && (
+              <TableCell
+                sx={{
+                  fontWeight: "bold",
+                  width: columns[0].width,
+                }}
+              >
+                Action
+              </TableCell>
+            )}
           </TableRow>
         </TableHead>
 
@@ -62,6 +69,12 @@ const CustomTable = <T,>({
                     : String(row[column.key] ?? "")}
                 </TableCell>
               ))}
+
+              {tableType && (
+                <TableCell align={columns[0].align ?? "left"}>
+                  <Button> Edit Teacher </Button>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>

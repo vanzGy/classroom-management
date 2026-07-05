@@ -6,22 +6,22 @@ import AddClassPage from "../pages/class/AddClassPage";
 import ClassLayout from "../pages/class/ClassLayout";
 import TeachersLayout from "../pages/teacher/TeachersLayout";
 import TeachersPage from "../pages/teacher/TeachersPage";
-import AddTeacherPage from "../pages/teacher/AddTeacherPage";
+import TeacherFormPage from "../pages/teacher/TeacherFormPage";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
     children: [
-{
+      {
         index: true,
         element: <Navigate to="/class" replace />,
       },
       {
         path: "class",
         element: <ClassLayout />,
-        children:[
-             {
+        children: [
+          {
             index: true,
             element: <ClassesPage />,
           },
@@ -34,14 +34,14 @@ export const router = createBrowserRouter([
       {
         path: "teacher",
         element: <TeachersLayout />,
-        children:[
-             {
+        children: [
+          {
             index: true,
             element: <TeachersPage />,
           },
           {
-            path: "create",
-            element: <AddTeacherPage />,
+            path: "form",
+            element: <TeacherFormPage />,
           },
         ],
       },

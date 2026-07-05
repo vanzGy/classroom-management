@@ -4,7 +4,7 @@ export const createTeacher = async (
   name: string,
   email: string,
   contactNumber: string,
-  subjectId: number
+  subjectId: number,
 ) => {
   const result = await pool.query(
     `
@@ -22,7 +22,35 @@ export const createTeacher = async (
     FROM new_teacher nt
     JOIN subjects s ON nt.subject_id = s.id
     `,
-    [name, email, contactNumber, subjectId]
+    [name, email, contactNumber, subjectId],
+  );
+
+  return result.rows[0];
+};
+
+export const editTeacher = async (
+  name: string,
+  email: string,
+  contactNumber: string,
+  subjectId: number,
+) => {
+  const result = await pool.query(
+    `
+    WITH new_teacher AS (
+      INSERT INTO teachers (name, email, contact_number, subject_id)
+      VALUES ($1, $2, $3, $4)
+      RETURNING id, name, email, contact_number, subject_id
+    )
+    SELECT
+      nt.id,
+      nt.name,
+      nt.email,
+      nt.contact_number AS "contactNumber",
+      s.name AS "subject"
+    FROM new_teacher nt
+    JOIN subjects s ON nt.subject_id = s.id
+    `,
+    [name, email, contactNumber, subjectId],
   );
 
   return result.rows[0];
@@ -35,7 +63,7 @@ export const findTeacherIdByEmail = async (email: string) => {
     FROM teachers
     WHERE LOWER(email) = LOWER($1)
     `,
-    [email]
+    [email],
   );
 
   return result.rows[0]?.id;
@@ -44,6 +72,7 @@ export const findTeacherIdByEmail = async (email: string) => {
 export const getTeachers = async () => {
   const result = await pool.query(`
     SELECT
+      t.id,
       t.name,
       t.email,
       t.contact_number AS "contactNumber",
