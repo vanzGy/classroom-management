@@ -52,6 +52,19 @@ export const classApi = {
     return response.data.data;
   },
 
+  editTeacher: async (data: CreateTeacherInput) => {
+    const formattedData = {
+      ...data,
+      email: data.email.toLocaleLowerCase(),
+      contactNumber: data.contactNumber.trim(),
+    };
+    const response = await api.patch<ApiResponse<Teacher>>(
+      "/teachers",
+      formattedData,
+    );
+    return response.data.data;
+  },
+
   createClass: async (data: CreateClassInput) => {
     const response = await api.post<ApiResponse<CreateClassRes>>(
       "/classes",

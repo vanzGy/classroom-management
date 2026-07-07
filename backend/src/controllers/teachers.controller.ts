@@ -8,6 +8,7 @@ import {
   validateRequiredString,
 } from "../helpers/validation";
 import { formatEmail, formatContactNumber } from "../helpers/formatValue";
+import { duplicateEmail } from "../models/teachers.model";
 
 export const createTeacher: RequestHandler = async (req, res) => {
   try {
@@ -100,8 +101,9 @@ export const createTeacher: RequestHandler = async (req, res) => {
 
 export const editTeacher: RequestHandler = async (req, res) => {
   try {
-    const { name, email, contactNumber, subject } = req.body;
+    const { id, name, email, contactNumber, subject } = req.body;
     const validationError =
+      validateRequiredString(subject, "id", "Id") ||
       validateRequiredString(name, "name", "Teacher name") ||
       validateRequiredString(email, "email", "Email") ||
       validateRequiredString(
@@ -123,6 +125,12 @@ export const editTeacher: RequestHandler = async (req, res) => {
       });
       return;
     }
+    const duplicateEmailCheckRes = await duplicateEmail(formattedEmail, id);
+    if (duplicateEmailCheckRes) {
+      res.status(400).json({
+        error: "The email is being used.",
+      });
+    }
 
     const formattedContactNumber = formatContactNumber(contactNumber);
     const validateContactNumberMessage = validatePhoneNumber(
@@ -135,6 +143,16 @@ export const editTeacher: RequestHandler = async (req, res) => {
       return;
     }
 
+    const duplicateNumberCheckRes = await teacherModel.duplicateNumber(
+      formattedContactNumber,
+      id,
+    );
+    if (duplicateNumberCheckRes) {
+      res.status(400).json({
+        error: "The contact number is being used.",
+      });
+    }
+
     const subjectId = await findSubjectIdByName(subject);
     if (!subjectId) {
       res.status(400).json({
@@ -142,7 +160,8 @@ export const editTeacher: RequestHandler = async (req, res) => {
       });
     }
 
-    const teacher = await teacherModel.createTeacher(
+    const teacher = await teacherModel.editTeacher(
+      id,
       name,
       formattedEmail,
       formattedContactNumber,
@@ -153,7 +172,7 @@ export const editTeacher: RequestHandler = async (req, res) => {
       data: teacher,
     });
   } catch (error: any) {
-    console.error("Create teacher error:", error);
+    console.error("Edit teacher error:", error);
 
     if (error.code === "23505") {
       let errorMessage = "";

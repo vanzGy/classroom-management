@@ -96,9 +96,13 @@ export default function ClassDataProvider({
 
   async function editTeacher(data: CreateTeacherInput) {
     try {
-      console.log("data", data);
-      // const newTeacher = await classApi.createTeacher(data);
-      // setTeachers((currentTeachers) => [...currentTeachers, newTeacher]);
+      const updatedTeacher = await classApi.editTeacher(data);
+      setTeachers((currentTeachers) => [
+        ...currentTeachers.filter(
+          (teacher) => teacher.id !== updatedTeacher.id,
+        ),
+        updatedTeacher,
+      ]);
       return true;
     } catch (error: unknown) {
       setErrorMessage(getErrorMessage(error));
